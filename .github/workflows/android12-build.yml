@@ -29,6 +29,7 @@ jobs:
           BUILD_ANDROID_APK: "1"
           APP_VERSION: "android12-experimental"
         run: |
+          chmod +x build/build.sh
           chmod +x build/build_android.sh
           ./build/build_android.sh
 
