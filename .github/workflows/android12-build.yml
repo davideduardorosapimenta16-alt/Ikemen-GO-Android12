@@ -1,0 +1,52 @@
+name: Android 12 Experimental APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android12:
+    name: Build Android 12 APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Check Docker
+        run: |
+          docker version
+          docker compose version
+
+      - name: Build Android 12 APK
+        env:
+          ANDROID_NDK_API_LEVEL: "31"
+          ANDROID_MIN_SDK_VERSION: "31"
+          ANDROID_TARGET_SDK_VERSION: "31"
+          BUILD_ANDROID_APK: "1"
+          APP_VERSION: "android12-experimental"
+        run: |
+          chmod +x build/build_android.sh
+          ./build/build_android.sh
+
+      - name: Verify APK
+        run: |
+          test -s bin/ikemen-go.apk
+          test -s bin/libmain.so
+          ls -lh bin/ikemen-go.apk bin/libmain.so
+          sha256sum bin/ikemen-go.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Ikemen-GO-Android12-API31
+          path: |
+            bin/ikemen-go.apk
+            bin/libmain.so
+            bin/libmain.h
+            lib/*.so*
+          if-no-files-found: error
+          retention-days: 14
